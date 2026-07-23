@@ -116,7 +116,7 @@ Point them at your own exports once you have seen the sample output. See
 ```bash
 git clone https://github.com/mardab96/linkedin-ads-claude-skills.git
 mkdir -p ~/.claude/skills
-cp -r linkedin-ads-claude-skills/*-linkedin-ads/ ~/.claude/skills/
+cp -r linkedin-ads-claude-skills/*-linkedin-ads ~/.claude/skills/
 ```
 
 ### Option B: Other Claude environments
