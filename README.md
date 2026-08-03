@@ -1,4 +1,4 @@
-# LinkedIn Ads Performance Marketing Skills
+# 12 Claude Skills for LinkedIn Ads
 
 A pack of 12 production-ready Claude Skills for running rigorous LinkedIn Ads
 work: account triage, wasted spend, audience targeting, the demographics leak
