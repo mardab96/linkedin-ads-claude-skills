@@ -3,6 +3,12 @@
 All notable changes to this pack are documented here. Format follows Keep a
 Changelog, loosely.
 
+## [1.1.2] - 2026-12-24
+
+### Fixed
+
+- Both scripts now stop instead of guessing when a count has a dot between thousands, such as `1.234` clicks. Before, they read 1.234 clicks instead of 1234. Export your file without the dot.
+
 ## [1.1.1] - 2026-10-12
 
 - 12 worked examples labelled as illustrative.

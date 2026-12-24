@@ -38,6 +38,7 @@ it does not connect to LinkedIn. Thresholds are yours to set.
 """
 import argparse
 import csv
+import re
 import sys
 
 
@@ -61,6 +62,9 @@ def to_float(value, *, field, row_number, optional=False):
             return None
         raise ValueError(f"row {row_number}: {field} is blank; a blank is not zero")
     cleaned = text.replace("$", "").replace("%", "").replace(" ", "")
+    if field != "spend" and re.fullmatch(r"[1-9]\d{0,2}(\.\d{3})+", cleaned):
+        raise ValueError(f"row {row_number}: {field} {text} looks like a whole number with a dot "
+                         "between thousands; export it without the dot")
     if "," in cleaned and "." in cleaned:
         if cleaned.rfind(",") > cleaned.rfind("."):
             cleaned = cleaned.replace(".", "").replace(",", ".")
