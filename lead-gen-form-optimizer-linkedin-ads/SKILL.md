@@ -93,6 +93,8 @@ For each field or element: keep, cut, add, or reword, whether it pre-fills, its 
 
 ## Practical example
 
+Illustrative made-up case, not a real account.
+
 A B2B SaaS account promotes a "book a demo" offer through a native Lead Gen Form with three pre-filled fields and no custom questions. Cost per lead is a healthy $61 and submit rate is strong, but the CRM shows only 18 percent of those leads get accepted by sales and cost per qualified lead is effectively $340. The problem is intent, not friction: pre-fill made it too easy for browsers to submit.
 
 Recommended actions: keep native for now rather than rebuilding a landing page mid-flight, but add one qualifying custom question (team size or current tooling) and a second on timeframe, so the form filters intent; add hidden fields to pass campaign and segment into the CRM so demos route to the right rep instantly; tighten the consent line to match the demo offer; change the thank-you CTA from a generic "thanks" to a calendar link so high-intent leads self-schedule. Judge success on cost per qualified lead and acceptance rate over the next 30 days, not on submit volume, and if acceptance does not improve, split test a Website conversions landing page as the heavier path. Treat the quality read as directional until cpl-vs-crm-reconciliation-linkedin-ads confirms the CRM mapping.

@@ -42,13 +42,18 @@ Recommended Campaign Manager exports: campaign settings with full audience defin
 
 1. **Restate the ICP as testable criteria.** Turn the stated ICP into explicit target facets (seniority set, function set, industry set, company-size band, named-account list). Every targeting decision is judged against this, so confirm it before reading a single setting.
 
-2. **Size every audience.** For each campaign record the LinkedIn estimated size. Flag any audience below the 300-member floor (it cannot deliver) and any far below the ~50k that LinkedIn recommends for most objectives (it will deliver thinly and expensively).
+2. **Size every audience.** Record the LinkedIn estimated size for each
+campaign. A 300-member floor applies to a company-list Matched Audience; do not
+apply it as a universal audience rule. Treat a much larger delivery floor as an
+account-specific house heuristic and name it as such.
 
 3. **Inspect facet stacking.** Count how many restrictive facets are combined in each audience. Stacking seniority AND skills AND years-of-experience AND interests on top of industry and size commonly over-narrows, starves delivery, and inflates CPMs. Identify which facets are load-bearing for the ICP and which are redundant.
 
 4. **Map cross-campaign overlap.** Compare audience definitions across active campaigns. Where two or more campaigns target substantially the same members, they compete in the same auction, bidding up each other's cost. Note every overlapping pair and the combined spend at risk.
 
-5. **Isolate the expansion leaks.** Check Audience Expansion and LAN per campaign. Both push delivery beyond the defined audience to adjacent or off-network members. Flag every campaign where they are on, and mark that the true on-target reach differs from the built audience.
+5. **Inspect expansion and network evidence.** Check Audience Expansion and LAN
+per campaign, then compare On/Off Network and demographic delivery where
+available. Their being on is not itself evidence of off-ICP delivery.
 
 6. **Grade matched audiences.** For ABM and contact-list uploads, check list size and match rate. A low match rate means most of the intended account list is not reachable, so the campaign is effectively targeting a fraction of the plan. Flag lists that need re-uploading or enrichment.
 
@@ -60,11 +65,19 @@ Recommended Campaign Manager exports: campaign settings with full audience defin
 
 Use these as default heuristics, not hard laws. Every threshold is a starting heuristic that shifts by vertical, audience size, and account maturity. Name any you adjust.
 
-Flag an audience as **over-narrow** when its estimated size is below the 300 floor (blocking) or well under ~50k for a delivery-dependent objective (starting heuristic), or when four or more restrictive facets are stacked without a clear ICP reason.
+Flag an audience as **over-narrow** when its estimated size is too small for
+the stated campaign and delivery evidence, or where a company-list Matched
+Audience is below its 300-member requirement, or when four or more restrictive
+facets are stacked without a clear ICP reason.
 
-Flag **overlap** when two campaigns share a large share of their defined members and run in parallel; recommend excluding one audience from the other or merging them, so the account stops bidding against itself.
+Flag **overlap** when two campaigns share a large share of their defined members
+and run in parallel; recommend excluding one audience from the other or merging
+them, so the account stops bidding against itself.
 
-Flag **expansion leakage** whenever Audience Expansion or LAN is on for a precisely defined ICP audience; the default recommendation is to turn both off unless a measured efficiency case exists.
+Flag **expansion or network delivery for review** when Audience Expansion or LAN
+is on for a precisely defined ICP audience and the On/Off Network or demographic
+evidence shows an inefficient or off-ICP result. Do not default to turning either
+off without that evidence.
 
 Flag **weak match** when an ABM or contact list matches only a small fraction of its uploaded rows (starting heuristic: below roughly 50%); recommend enrichment or re-upload before scaling spend behind it.
 
@@ -89,6 +102,8 @@ Each overlapping campaign pair, the shared-member estimate, combined spend at ri
 A cleaner proposed structure: which audiences to widen, split, merge, or exclude from each other, and which expansion levers to disable.
 
 ## Practical example
+
+Illustrative made-up case, not a real account.
 
 A B2B SaaS account runs five LinkedIn campaigns, stated ICP of VP-and-above buyers in RevOps and Sales functions at 500-plus-employee software companies.
 

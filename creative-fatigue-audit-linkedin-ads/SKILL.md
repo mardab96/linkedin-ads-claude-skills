@@ -104,6 +104,8 @@ For each ad include: ad name, format, days live, spend, CTR trend, engagement tr
 
 ## Practical example
 
+Illustrative made-up case, not a real account.
+
 A B2B SaaS account spends $12K/month on LinkedIn against a target cost per lead of $90, running three single-image ads to a 38k audience of RevOps leaders. Over 60 days, weekly CTR on the top ad falls from 0.72 percent to 0.41 percent, CPM rises from $58 to $71, and cost per lead drifts from $84 to $128 while the audience, offer, and landing page are unchanged. Reach is still growing on the 38k pool, so this is per-ad wear plus format monotony, not audience saturation. No tracking or offer change explains it either.
 
 Recommended actions: retire the two ads that are more than five weeks live and past a 30 percent CTR decline; keep the newest single image on hold and watch; ship a document ad and a thought leader ad promoting the founder's organic post to broaden the mix and reset engagement; set a rotation cadence of a fresh creative roughly every two to three weeks for this audience size, revisited against the decay curve; reallocate the retired ads' budget behind whichever new format clears the $90 target after 14 days, with a rollback if it lands worse than the ad it replaced.

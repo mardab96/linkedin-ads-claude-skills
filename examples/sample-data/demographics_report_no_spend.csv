@@ -1,10 +1,10 @@
-segment,spend,impressions,clicks,conversions
-Director,,210000,940,31
-VP,,155000,620,22
-CXO,,90000,300,11
-Owner,,42000,150,6
-Manager,,268000,1180,14
-Senior,,140000,540,7
-Entry,,120000,610,2
-Training,,88000,410,1
-Healthcare,,52000,180,1
+dimension,segment,spend,impressions,clicks,conversions
+Job seniority,Director,,210000,940,31
+Job seniority,VP,,155000,620,22
+Job seniority,CXO,,90000,300,11
+Job seniority,Owner,,42000,150,6
+Job seniority,Manager,,268000,1180,14
+Job seniority,Senior,,140000,540,7
+Job seniority,Entry,,120000,610,2
+Job seniority,Training,,88000,410,1
+Job seniority,Healthcare,,52000,180,1

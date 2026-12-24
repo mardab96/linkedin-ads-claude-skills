@@ -3,6 +3,13 @@
 All notable changes to this pack are documented here. Format follows Keep a
 Changelog, loosely.
 
+## [1.1.1] - 2026-10-12
+
+- 12 worked examples labelled as illustrative.
+- Runtime helpers now reject missing or incoherent cohort metrics, preserve unknown costs as `n/a`, require one declared demographic dimension, and label off-ICP dollars as review evidence rather than automatic recoverable spend.
+
+- 2026-12-24: both helpers leave out a `Total` row and say so. Before, it was read as one more campaign or segment, which doubled the account total.
+
 ## [1.1.0] - 2026-07-22
 
 ### Changed

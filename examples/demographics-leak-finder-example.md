@@ -10,17 +10,17 @@ Campaign Manager > your campaign group > Demographics > export by seniority (you
 can also run it by job function, company industry, or company size). Save it as
 `examples/sample-data/demographics_report.csv`:
 
-| segment | spend | impressions | clicks | conversions |
+| dimension | segment | spend | impressions | clicks | conversions |
 |---|---|---|---|---|
-| Director | 4200 | 210000 | 940 | 31 |
-| VP | 3100 | 155000 | 620 | 22 |
-| CXO | 1800 | 90000 | 300 | 11 |
-| Owner | 900 | 42000 | 150 | 6 |
-| Manager | 5400 | 268000 | 1180 | 14 |
-| Senior | 2600 | 140000 | 540 | 7 |
-| Entry | 1900 | 120000 | 610 | 2 |
-| Training | 1100 | 88000 | 410 | 1 |
-| Healthcare | 700 | 52000 | 180 | 1 |
+| Job seniority | Director | 4200 | 210000 | 940 | 31 |
+| Job seniority | VP | 3100 | 155000 | 620 | 22 |
+| Job seniority | CXO | 1800 | 90000 | 300 | 11 |
+| Job seniority | Owner | 900 | 42000 | 150 | 6 |
+| Job seniority | Manager | 5400 | 268000 | 1180 | 14 |
+| Job seniority | Senior | 2600 | 140000 | 540 | 7 |
+| Job seniority | Entry | 1900 | 120000 | 610 | 2 |
+| Job seniority | Training | 1100 | 88000 | 410 | 1 |
+| Job seniority | Healthcare | 700 | 52000 | 180 | 1 |
 
 Your stated ICP for this campaign is decision-makers: director and up, plus
 company owners.
@@ -37,10 +37,11 @@ Output:
 Demographics leak summary
 ============================================================
 MODE: spend (per-slice cost present)
+Dimension: Job seniority
 ICP terms (on-target):   director, vp, cxo, owner
 Total spend analyzed:    $21,700
 On-ICP spend:            $10,000  (46.1%)
-Off-ICP spend:           $11,700  (53.9%)  <- reallocation pool
+Off-ICP spend:           $11,700  (53.9%)  <- review pool, not automatic reallocation
 
 Top 5 off-ICP leaks by spend
 ------------------------------------------------------------
@@ -77,6 +78,7 @@ Output:
 Demographics leak summary
 ============================================================
 MODE: impressions proxy (spend column empty; off-ICP shown as impressions-share, NOT dollars)
+Dimension: Job seniority
 ICP terms (on-target):   director, vp, cxo, owner
 Total impressions analyzed:  1,165,000
 On-ICP impressions:          497,000  (42.7%)
@@ -108,8 +110,8 @@ it. Pull the spend column before you do.
 ### Headline
 
 Only 46% of this campaign's spend reached the seniorities you said you were
-buying. The other 54% ($11,700) went to Manager, Senior, Entry, Training, and one
-off-target industry slice. That is the reallocation pool.
+buying. The other 54% ($11,700) is a review pool: inspect it before any
+approved change.
 
 ### Read per slice, not as one cut
 

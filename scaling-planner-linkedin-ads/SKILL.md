@@ -89,6 +89,8 @@ For each campaign: audience size, current reach and frequency, cost per qualifie
 
 ## Practical example
 
+Illustrative made-up case, not a real account.
+
 A B2B SaaS account spends $15K/month across four LinkedIn campaigns at a target cost per qualified lead of $220. One campaign to a 46k audience of finance leaders runs at $165 cost per qualified lead with frequency still moderate and clean CRM acceptance, so it has real headroom. A second campaign to a 22k pool is at $310 with frequency already high, and creative is decaying.
 
 Recommended actions: scale the finance campaign by stepping its daily budget up roughly 25 percent every three to four days, watching cost per qualified lead and frequency between steps, rather than doubling it and risking a learning reset; because that pool will approach saturation within two or three steps, broaden it with adjacent finance titles and a lookalike rather than pushing the same 46k harder; reduce the 22k campaign's budget and refresh its creative before considering any increase; duplicate the winning finance setup against a new operations audience to test expansion without disturbing the proven one; hold the remaining two campaigns. Move the budget freed from the weak campaign into the scaled winner. Watch frequency, CTR, and cost per qualified lead after each step, pause a step if cost per qualified lead rises above $220 for more than a few days, and roll back to the prior budget if it does.

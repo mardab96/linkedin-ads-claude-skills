@@ -89,6 +89,8 @@ What to watch after the change (reach growth, frequency, cost per lead), a revie
 
 ## Practical example
 
+Illustrative made-up case, not a real account.
+
 A B2B SaaS company runs a lead generation campaign to a 9,000-member audience of heads of RevOps at $220/day. Over four weeks, cumulative reach climbs to about 7,700 members (roughly 85 percent of the pool) and then flattens, while per-week frequency rises from 2.4 to 5.1 and CPM holds near $95. Cost per lead climbs from $80 to $150. The creative still clears its engagement benchmark among members seeing it for the first time, so this is not the ad wearing out; the pool is exhausted and the daily budget keeps re-serving the same 7,700 people.
 
 The verdict is deep audience saturation driven by a tiny audience carrying too much budget. Recommended actions: expand the audience by adding two adjacent job-function segments and lifting the seniority band to roughly triple the matched size, and drop the daily budget to about $140 until the wider pool is live so frequency settles under 3 per week. Because the creative is not the problem, hold the current ad rather than replacing it; if CTR later decays inside the fresh reach, route to creative-fatigue-audit-linkedin-ads. Monitor reach growth, frequency, and cost per lead over the next ten days; roll back the budget cut if lead volume falls without a cost-per-lead improvement.

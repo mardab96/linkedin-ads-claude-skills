@@ -51,9 +51,17 @@ Work in this order and do not skip forward. Each layer invalidates the ones belo
 
 2. **Layer 1, measurement integrity.** Confirm the Insight Tag fires and that conversion and lead events are recording. Compare lead volume trend against click trend; a divergence points at tracking, not delivery. Check whether lead-gen-form leads and website conversions are being double counted. If measurement fails here, stop. The correct output is a measurement fix plan, not an optimisation plan. Route to `conversion-tracking-audit-linkedin-ads`.
 
-3. **Layer 2, spend efficiency.** Rank campaigns by share of spend. Given LinkedIn's high CPCs and CPMs, waste compounds fast. Flag spend running through the LinkedIn Audience Network (LAN) placement and the Audience Expansion setting, which commonly leak budget to off-target members. Route concentrated waste to `wasted-spend-finder-linkedin-ads` and `bid-budget-sanity-check-linkedin-ads`.
+3. **Layer 2, spend efficiency.** Rank campaigns by share of spend. Inspect
+LinkedIn Audience Network placement and Audience Expansion with On/Off Network
+and demographic evidence; neither setting alone proves off-target waste. Route
+measured inefficiency to `wasted-spend-finder-linkedin-ads` and
+`bid-budget-sanity-check-linkedin-ads`.
 
-4. **Layer 3, targeting and audience.** Check for audiences below the 300-member floor, audiences far below the ~50k that LinkedIn recommends for most objectives, stacked-facet over-narrowing, and overlap between campaigns competing in the same auction. Route to `audience-targeting-audit-linkedin-ads`.
+4. **Layer 3, targeting and audience.** Check whether a company-list Matched
+Audience clears its 300-member requirement, whether a stated house delivery
+heuristic is too tight, stacked-facet over-narrowing, and overlap between
+campaigns competing in the same auction. Route to
+`audience-targeting-audit-linkedin-ads`.
 
 5. **Layer 4, demographic delivery.** Read the Demographics report against the stated ICP. This is LinkedIn's unique lever: find budget delivered to junior seniorities, off-ICP industries, or wrong company sizes. Route to `demographics-leak-finder-linkedin-ads`.
 
@@ -97,6 +105,8 @@ Name the specific pack skills to run and the order. Triage sequences problems, i
 List what was missing and what conclusion it prevented. Never fill a gap silently with an assumption.
 
 ## Practical example
+
+Illustrative made-up case, not a real account.
 
 An agency inherits a B2B SaaS lead-gen account spending roughly $22K/month, stated target CPL $180, ICP of director-and-above buyers at 200-plus-employee software firms.
 

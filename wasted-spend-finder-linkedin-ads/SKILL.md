@@ -105,6 +105,8 @@ Review after 7, 14, and 30 days; metrics to watch; rollback conditions; and the 
 
 ## Practical example
 
+Illustrative made-up case, not a real account.
+
 A B2B SaaS account spends roughly $19K/month on LinkedIn with a target CPL of $200. Claude analyses 60 days.
 
 Three concentrated leaks surface. The LinkedIn Audience Network placement took $2,600 across two Website conversion campaigns and returned 4 leads (CPL near $650) against $170 in-feed. Audience Expansion, left on in a third campaign, spent $1,900 for 6 leads at $317, and the Demographics report hints those leads skew to Entry and Manager seniorities outside the director-plus ICP. A single-image campaign spent $1,100 at a 0.28% CTR with zero leads over 30 days.

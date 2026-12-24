@@ -47,17 +47,41 @@ import csv
 import sys
 
 
-def to_float(value):
-    if value is None:
-        return 0.0
-    cleaned = str(value).strip().replace(",", "").replace("$", "").replace("%", "")
-    if cleaned in ("", "-", "n/a", "N/A"):
-        return 0.0
-    try:
-        return float(cleaned)
-    except ValueError:
-        return 0.0
+TOTAL_LABELS = {"total", "totals", "grand total", "account total", "all campaigns"}
 
+
+def is_total_row(label):
+    """True for an export's own totals line. Counting it next to the rows it
+    sums would double every figure."""
+    folded = label.casefold()
+    if folded in TOTAL_LABELS or folded.startswith(("total:", "total of ")):
+        print(f"NOTE: totals row left out: {label}", file=sys.stderr)
+        return True
+    return False
+
+
+def to_float(value, *, field, row_number, optional=False):
+    text = "" if value is None else str(value).strip()
+    if text in ("", "-", "n/a", "N/A"):
+        if optional:
+            return None
+        raise ValueError(f"row {row_number}: {field} is blank; a blank is not zero")
+    cleaned = text.replace("$", "").replace("%", "").replace(" ", "")
+    if "," in cleaned and "." in cleaned:
+        if cleaned.rfind(",") > cleaned.rfind("."):
+            cleaned = cleaned.replace(".", "").replace(",", ".")
+        else:
+            cleaned = cleaned.replace(",", "")
+    elif "," in cleaned:
+        left, right = cleaned.rsplit(",", 1)
+        cleaned = left.replace(",", "") + ("." + right if len(right) in (1, 2) else right)
+    try:
+        number = float(cleaned)
+    except ValueError as exc:
+        raise ValueError(f"row {row_number}: {field} is not a number") from exc
+    if number < 0 or number == float("inf") or number != number:
+        raise ValueError(f"row {row_number}: {field} must be finite and non-negative")
+    return number
 
 def load_rows(path):
     with open(path, newline="", encoding="utf-8-sig") as fh:
@@ -65,7 +89,7 @@ def load_rows(path):
         if reader.fieldnames is None:
             sys.exit("Empty CSV or missing header row.")
         cols = {name.lower().strip(): name for name in reader.fieldnames}
-        required = ["campaign", "spend", "leads", "sql"]
+        required = ["campaign", "spend", "leads", "sql", "opportunities"]
         for col in required:
             if col not in cols:
                 sys.exit(f"CSV must include a '{col}' column. Found: {list(cols)}")
@@ -73,23 +97,38 @@ def load_rows(path):
         has_age = bool(age_col)
         has_unmatched = "unmatched_leads" in cols
         rows = []
-        for raw in reader:
-            rows.append({
-                "campaign": str(raw[cols["campaign"]]).strip(),
-                "spend": to_float(raw.get(cols["spend"], 0)),
-                "leads": to_float(raw.get(cols["leads"], 0)),
-                "mql": to_float(raw.get(cols.get("mql", ""), 0)),
-                "sql": to_float(raw.get(cols["sql"], 0)),
-                "opps": to_float(raw.get(cols.get("opportunities", cols.get("opps", "")), 0)),
-                "won": to_float(raw.get(cols.get("closed_won", ""), 0)),
-                "unmatched": to_float(raw.get(cols.get("unmatched_leads", ""), 0)),
-                "age_days": to_float(raw.get(age_col, 0)) if has_age else None,
-            })
+        for row_number, raw in enumerate(reader, start=2):
+            campaign = str(raw[cols["campaign"]] or "").strip()
+            if not campaign:
+                sys.exit(f"row {row_number}: campaign is blank")
+            if is_total_row(campaign):
+                continue
+            try:
+                row = {
+                    "campaign": campaign,
+                    "spend": to_float(raw.get(cols["spend"]), field="spend", row_number=row_number),
+                    "leads": to_float(raw.get(cols["leads"]), field="leads", row_number=row_number),
+                    "mql": to_float(raw.get(cols.get("mql", "")), field="mql", row_number=row_number, optional=True) or 0.0,
+                    "sql": to_float(raw.get(cols["sql"]), field="sql", row_number=row_number),
+                    "opps": to_float(raw.get(cols["opportunities"]), field="opportunities", row_number=row_number),
+                    "won": to_float(raw.get(cols.get("closed_won", "")), field="closed_won", row_number=row_number, optional=True) or 0.0,
+                    "unmatched": to_float(raw.get(cols.get("unmatched_leads", "")), field="unmatched_leads", row_number=row_number, optional=True) or 0.0,
+                    "age_days": to_float(raw.get(age_col), field="age_days", row_number=row_number, optional=True) if has_age else None,
+                }
+            except ValueError as exc:
+                sys.exit(str(exc))
+            if row["sql"] > row["leads"]:
+                sys.exit(f"row {row_number}: sql ({row['sql']:g}) cannot exceed leads ({row['leads']:g}) for one joined campaign cohort")
+            if row["opps"] > row["sql"]:
+                sys.exit(f"row {row_number}: opportunities ({row['opps']:g}) cannot exceed sql ({row['sql']:g}) for one joined campaign cohort")
+            if row["unmatched"] > row["leads"]:
+                sys.exit(f"row {row_number}: unmatched_leads cannot exceed leads")
+            rows.append(row)
         return rows, has_age, has_unmatched
 
 
 def money(value):
-    return f"${value:,.0f}" if value else "-"
+    return f"${value:,.0f}" if value is not None else "n/a"
 
 
 def rate(part, whole):
@@ -113,9 +152,12 @@ def main():
     excluded = []
     if args.immature_days > 0:
         if has_age:
+            missing_age = [r["campaign"] for r in rows if r["age_days"] is None]
+            if missing_age:
+                sys.exit("--immature-days needs age_days for every scored campaign; missing: " + ", ".join(missing_age))
             kept = []
             for r in rows:
-                if r["age_days"] is not None and r["age_days"] < args.immature_days:
+                if r["age_days"] < args.immature_days:
                     excluded.append(r)
                 else:
                     kept.append(r)
@@ -130,17 +172,17 @@ def main():
 
     computed = []
     for r in rows:
-        cpl = r["spend"] / r["leads"] if r["leads"] else 0.0
-        cost_per_sql = r["spend"] / r["sql"] if r["sql"] else 0.0
-        cost_per_opp = r["spend"] / r["opps"] if r["opps"] else 0.0
-        lead_to_sql = rate(r["sql"], r["leads"])
+        cpl = r["spend"] / r["leads"] if r["leads"] else None
+        cost_per_sql = r["spend"] / r["sql"] if r["sql"] else None
+        cost_per_opp = r["spend"] / r["opps"] if r["opps"] else None
+        lead_to_sql = rate(r["sql"], r["leads"]) if r["leads"] else None
         computed.append({**r, "cpl": cpl, "cost_per_sql": cost_per_sql,
                         "cost_per_opp": cost_per_opp, "lead_to_sql": lead_to_sql})
 
-    sort_key = {"cost_per_sql": lambda x: x["cost_per_sql"] or float("inf"),
-                "cost_per_opp": lambda x: x["cost_per_opp"] or float("inf"),
+    sort_key = {"cost_per_sql": lambda x: x["cost_per_sql"] if x["cost_per_sql"] is not None else float("inf"),
+                "cost_per_opp": lambda x: x["cost_per_opp"] if x["cost_per_opp"] is not None else float("inf"),
                 "spend": lambda x: -x["spend"],
-                "lead_to_sql": lambda x: -x["lead_to_sql"]}[args.sort]
+                "lead_to_sql": lambda x: -x["lead_to_sql"] if x["lead_to_sql"] is not None else float("inf")}[args.sort]
     computed.sort(key=sort_key)
 
     t_spend = sum(r["spend"] for r in rows)
@@ -154,15 +196,18 @@ def main():
     print(f"{'campaign':<22}{'spend':>9}{'leads':>7}{'CPL':>8}{'SQL':>5}{'$/SQL':>9}{'L>SQL':>7}{'$/opp':>9}")
     print("-" * 78)
     for r in computed:
+        lead_rate = f"{r['lead_to_sql']:>6.0f}%" if r["lead_to_sql"] is not None else "    n/a"
         print(f"{r['campaign'][:21]:<22}{money(r['spend']):>9}{int(r['leads']):>7}"
               f"{money(r['cpl']):>8}{int(r['sql']):>5}{money(r['cost_per_sql']):>9}"
-              f"{r['lead_to_sql']:>6.0f}%{money(r['cost_per_opp']):>9}")
+              f"{lead_rate:>7}{money(r['cost_per_opp']):>9}")
     print("-" * 78)
-    acct_cpl = t_spend / t_leads if t_leads else 0.0
-    acct_sql = t_spend / t_sql if t_sql else 0.0
-    acct_opp = t_spend / t_opps if t_opps else 0.0
+    acct_cpl = t_spend / t_leads if t_leads else None
+    acct_sql = t_spend / t_sql if t_sql else None
+    acct_opp = t_spend / t_opps if t_opps else None
+    account_rate = rate(t_sql, t_leads) if t_leads else None
+    account_rate_text = f"{account_rate:>6.0f}%" if account_rate is not None else "    n/a"
     print(f"{'ACCOUNT':<22}{money(t_spend):>9}{int(t_leads):>7}{money(acct_cpl):>8}"
-          f"{int(t_sql):>5}{money(acct_sql):>9}{rate(t_sql, t_leads):>6.0f}%{money(acct_opp):>9}")
+          f"{int(t_sql):>5}{money(acct_sql):>9}{account_rate_text:>7}{money(acct_opp):>9}")
     print()
 
     if excluded:
@@ -171,9 +216,9 @@ def main():
             print(f"  - {r['campaign']} (age {int(r['age_days'])}d)")
         print()
 
-    print("Reading it: a low reported CPL with a low lead-to-SQL rate is the")
-    print("classic LinkedIn trap. Move budget toward the lowest cost-per-SQL,")
-    print("not the lowest CPL.")
+    print("Reading it: a low reported CPL with a low lead-to-SQL rate is a")
+    print("candidate for review, not a budget instruction. Compare mature,")
+    print("consistently joined cohorts before making an approved allocation change.")
     print()
     print("Scope reminders (the script cannot verify these for you):")
     print("- Joined table assumed. Matching LinkedIn leads to CRM records (work")

@@ -103,6 +103,8 @@ Two clearly separated layers in one artifact.
 
 ## Practical example
 
+Illustrative made-up case, not a real account.
+
 A B2B SaaS account spends $3.4K in the week across three campaigns at a target cost per qualified lead of $250. The stakeholder headline reads: "Spend $3.4K (flat), 11 qualified leads (up from 8), cost per qualified lead $309 (down from $388, improving). One decision: approve a 25 percent budget step on the RevOps campaign." The operator breakdown shows the RevOps campaign drove the gain (cost per lead down 22 percent week over week on a fresh document ad), the finance campaign held flat, and a third campaign to a 19k pool slipped (CTR down, frequency climbing, an aging single-image ad).
 
 The LinkedIn-native movement adds context the campaign table hides: the demographics mix on the finance campaign drifted three points toward Manager seniority, Audience Expansion (left on in the third campaign) pulled about $220 at a weak cost per lead, and native Lead Gen Form leads held their acceptance rate while the two landing-page leads have not been worked yet. What changed: the RevOps improvement traces to a new document ad launched Tuesday; the finance flatline is genuinely steady; the third campaign's slip is a mix of early creative fatigue and Audience Expansion spill on a small pool. What to do next: approve the RevOps step increase, ship a replacement creative and turn Audience Expansion off on the fatiguing campaign, hold finance but watch the seniority drift. What to watch: RevOps frequency as budget rises (saturation risk on a 46k pool), the third campaign's cost per lead after the new creative lands, and whether qualified-lead acceptance in the CRM keeps pace with the raw-lead gain rather than lagging it.

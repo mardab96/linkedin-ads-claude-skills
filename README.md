@@ -34,9 +34,10 @@ its own discipline, and this pack is built around them:
    and offline conversion import), and it closes the loop by feeding qualified CRM
    stages (SQL, opportunity, closed-won with values) back into LinkedIn so bidding
    optimises toward pipeline, not raw form fills.
-3. **Small audiences and high costs.** Tiny B2B audiences fatigue fast, CPCs run
-   high, and two quiet levers (Audience Expansion and the LinkedIn Audience
-   Network) leak budget to off-target members by default.
+3. **Small audiences and high costs.** Tiny B2B audiences fatigue fast and CPCs
+   run high. Audience Expansion reaches similar audiences, and the LinkedIn
+   Audience Network extends delivery to third-party inventory; use
+   demographic and On/Off Network evidence before calling either waste.
 
 ## What is inside
 
@@ -150,12 +151,13 @@ exports from Campaign Manager work fine.
 ## A note on thresholds
 
 Numeric thresholds in these skills are starting heuristics, not rules LinkedIn
-published. The 300-member audience floor and the 50k recommendation are LinkedIn's
-own. Everything else (waste multiples, fatigue frequency, cost-per-lead targets)
-shifts by vertical, offer, sales-cycle length, and account maturity. Every skill
-says so and is written to tell you when it adjusted a threshold and why. Treat any
-skill that hands you a confident number without stating its assumptions as one
-worth ignoring, including these.
+published. The 300-member floor applies to the relevant company-list Matched
+Audience requirement. The 50k figure is a house heuristic, not LinkedIn's
+general recommendation. Everything else (waste multiples, fatigue frequency,
+cost-per-lead targets) shifts by vertical, offer, sales-cycle length, and
+account maturity. Every skill says so and is written to tell you when it
+adjusted a threshold and why. Treat any number as a starting point, not as a
+promise.
 
 ## License and attribution
 

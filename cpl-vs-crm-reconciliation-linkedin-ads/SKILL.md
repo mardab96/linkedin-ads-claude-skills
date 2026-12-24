@@ -1,6 +1,6 @@
 ---
 name: cpl-vs-crm-reconciliation-linkedin-ads
-description: Reconciles LinkedIn-reported leads and cost per lead against CRM stages (MQL, SQL, opportunity, closed-won) to compute true cost per qualified lead and cost per opportunity by campaign, audience, and format, reallocates budget toward what produces pipeline rather than raw form fills, and closes the loop by feeding those qualified stages back into LinkedIn via offline conversion import or the Conversions API so bidding optimizes toward pipeline value. Use when LinkedIn shows a cheap cost per lead but sales says the leads are junk, when you need cost per SQL or cost per opportunity by campaign, or when deciding where to move budget based on pipeline instead of form volume.
+description: Reconciles LinkedIn-reported leads and CPL with a cohort-aligned CRM table to calculate descriptive cost per qualified lead and opportunity by campaign, audience, and format. Use when LinkedIn shows a cheap CPL but the user needs pipeline evidence; it identifies review candidates, not an automatic allocation or offline-import instruction.
 ---
 
 # CPL vs CRM Reconciliation for LinkedIn Ads
@@ -87,6 +87,8 @@ The recommendation to push qualified stages (SQL, opportunity, closed-won with d
 Unmatched leads, cohorts too young to judge, segments with too little volume, and any attribution caveats.
 
 ## Practical example
+
+Illustrative made-up case, not a real account.
 
 A B2B SaaS company runs three LinkedIn campaigns over a 90-day window against a $25K average deal size. Campaign A (Lead Gen Form, broad senior audience) shows 120 leads at $45. Campaign B (landing-page form, tight ABM audience) shows 40 leads at $160. Campaign C (document ad, mid audience) shows 70 leads at $80.
 

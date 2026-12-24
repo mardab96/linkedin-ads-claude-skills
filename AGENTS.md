@@ -12,8 +12,9 @@ standard, so the pack also runs in any other Agent Skills tool.
 - **Human-in-the-loop.** Skills diagnose and recommend. They do not log into the
   ad account, analytics, or the CRM, and they do not change anything live.
 - **Honest about limits.** Any threshold inside a skill is a starting heuristic,
-  not a rule LinkedIn published (the 300-member floor and 50k recommendation are
-  the exceptions, those are LinkedIn's own). Confidence is stated: high, medium,
+  not a rule LinkedIn published. A 300-member floor applies to the relevant
+  company-list Matched Audience requirement; a 50k figure is a house heuristic,
+  not LinkedIn's general recommendation. Confidence is stated: high, medium,
   low, unknown.
 - **Two-number aware.** LinkedIn's reported metric and the pipeline metric
   disagree. Skills carry both and rank on the one tied to revenue.
@@ -37,8 +38,9 @@ standard, so the pack also runs in any other Agent Skills tool.
   size) is LinkedIn's unique waste lever. `demographics-leak-finder` lives there.
 - Native Lead Gen Forms inflate volume and hide weak intent. Trust the CRM-joined
   number, not the form-fill count.
-- Audience Expansion and the LinkedIn Audience Network leak spend to off-target
-  members by default. Check placement and expansion before anything else.
+- **Measure before judging.** Audience Expansion reaches similar audiences and
+  the LinkedIn Audience Network extends delivery to third-party inventory. Neither
+  alone proves off-ICP waste: inspect On/Off Network and demographic evidence.
 - Small audiences fatigue fast, so frequency and creative rotation matter more
   than on channels with millions of addressable users.
 

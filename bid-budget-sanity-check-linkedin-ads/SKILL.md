@@ -84,6 +84,8 @@ The order to make changes, what to watch after each (frequency, cost per convers
 
 ## Practical example
 
+Illustrative made-up case, not a real account.
+
 A B2B SaaS company runs a lead generation campaign to an 11,000-member audience of VPs of Engineering, set to Maximum delivery at $250/day. It spends the full budget early each day, CPM sits near $110, estimated frequency is above 4 per week, cost per lead has climbed to $190, and it produces about 6 leads a week. The diagnosis is twofold: Maximum delivery is buying the most expensive members with no cap, and an 11,000-member audience cannot absorb $250 a day without frequency blowing up, while 6 weekly conversions is too thin for Cost cap to stabilize.
 
 Corrected setup: widen the audience by adding two adjacent senior titles to roughly 30,000 members, cut the daily budget to about $150 so frequency settles under 2.5 per week, and keep Maximum delivery until weekly conversions rise, then move to Cost cap once volume supports it. Change the audience and budget first, watch frequency and cost per lead for a week, then introduce the cap. Roll back the budget cut if lead volume drops without a cost-per-lead improvement.

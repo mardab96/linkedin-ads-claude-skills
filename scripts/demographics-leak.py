@@ -10,11 +10,12 @@ budget was delivered to slices that are OFF your stated ICP, so the number is
 computed, not eyeballed.
 
 Input CSV columns (header row required, case-insensitive, extra columns ignored):
-    segment, spend, impressions, clicks, conversions
-`segment` is the demographic label (e.g. "Entry", "Manager", "Healthcare").
-
-You mark which segments are ON-ICP with --icp (comma-separated, case-insensitive
-substring match). Everything else is treated as OFF-ICP.
+    dimension, segment, spend, impressions, clicks, conversions
+`dimension` identifies one breakdown (for example Job seniority); `segment` is
+its label. Do not combine dimensions: select one with `--dimension` when a CSV
+contains more than one. You mark ON-ICP labels with --icp (comma-separated,
+case-insensitive substring match); all other labels in that one dimension are
+reported as OFF-ICP.
 
 Modes (auto-detected, printed at the top of the output):
     spend      - spend column has real numbers. Off-ICP is measured in dollars.
@@ -27,7 +28,7 @@ Modes (auto-detected, printed at the top of the output):
 
 Usage:
     python3 demographics-leak.py report.csv --icp "director,vp,cxo,owner"
-    python3 demographics-leak.py report.csv --icp "saas,software,it services"
+    python3 demographics-leak.py report.csv --dimension "Job seniority" --icp "director,vp,cxo,owner"
 
 Output: the active mode, the ICP split (spend or proxy share), and a ranked
 table of the biggest off-ICP leaks.
@@ -40,16 +41,41 @@ import csv
 import sys
 
 
-def to_float(value):
-    if value is None:
-        return 0.0
-    cleaned = str(value).strip().replace(",", "").replace("$", "").replace("%", "")
-    if cleaned in ("", "-", "n/a", "N/A"):
-        return 0.0
+TOTAL_LABELS = {"total", "totals", "grand total", "account total", "all campaigns"}
+
+
+def is_total_row(label):
+    """True for an export's own totals line. Counting it next to the rows it
+    sums would double every figure."""
+    folded = label.casefold()
+    if folded in TOTAL_LABELS or folded.startswith(("total:", "total of ")):
+        print(f"NOTE: totals row left out: {label}", file=sys.stderr)
+        return True
+    return False
+
+
+def to_float(value, *, field, row_number, optional=False):
+    text = "" if value is None else str(value).strip()
+    if text in ("", "-", "n/a", "N/A"):
+        if optional:
+            return None
+        raise ValueError(f"row {row_number}: {field} is blank; a blank is not zero")
+    cleaned = text.replace("$", "").replace("%", "").replace(" ", "")
+    if "," in cleaned and "." in cleaned:
+        if cleaned.rfind(",") > cleaned.rfind("."):
+            cleaned = cleaned.replace(".", "").replace(",", ".")
+        else:
+            cleaned = cleaned.replace(",", "")
+    elif "," in cleaned:
+        left, right = cleaned.rsplit(",", 1)
+        cleaned = left.replace(",", "") + ("." + right if len(right) in (1, 2) else right)
     try:
-        return float(cleaned)
-    except ValueError:
-        return 0.0
+        number = float(cleaned)
+    except ValueError as exc:
+        raise ValueError(f"row {row_number}: {field} is not a number") from exc
+    if number < 0 or number == float("inf") or number != number:
+        raise ValueError(f"row {row_number}: {field} must be finite and non-negative")
+    return number
 
 
 def load_rows(path):
@@ -58,19 +84,37 @@ def load_rows(path):
         if reader.fieldnames is None:
             sys.exit("Empty CSV or missing header row.")
         cols = {name.lower().strip(): name for name in reader.fieldnames}
-        if "segment" not in cols:
-            sys.exit("CSV must have a 'segment' column.")
+        required = ["dimension", "segment"]
+        for col in required:
+            if col not in cols:
+                sys.exit(f"CSV must have a '{col}' column.")
         if not ({"spend", "impressions", "clicks"} & set(cols)):
             sys.exit("CSV must have at least one of 'spend', 'impressions', or 'clicks'.")
         rows = []
-        for raw in reader:
-            rows.append({
-                "segment": str(raw[cols["segment"]]).strip(),
-                "spend": to_float(raw.get(cols.get("spend", ""), 0)),
-                "impressions": to_float(raw.get(cols.get("impressions", ""), 0)),
-                "clicks": to_float(raw.get(cols.get("clicks", ""), 0)),
-                "conversions": to_float(raw.get(cols.get("conversions", ""), 0)),
-            })
+        for row_number, raw in enumerate(reader, start=2):
+            dimension = str(raw[cols["dimension"]] or "").strip()
+            segment = str(raw[cols["segment"]] or "").strip()
+            if is_total_row(segment) or is_total_row(dimension):
+                continue
+            if not dimension or not segment:
+                sys.exit(f"row {row_number}: dimension and segment are required")
+            try:
+                rows.append({
+                    "dimension": dimension,
+                    "segment": segment,
+                    "spend": to_float(raw.get(cols.get("spend", "")), field="spend", row_number=row_number, optional=True),
+                    "impressions": to_float(raw.get(cols.get("impressions", "")), field="impressions", row_number=row_number, optional=True),
+                    "clicks": to_float(raw.get(cols.get("clicks", "")), field="clicks", row_number=row_number, optional=True),
+                    "conversions": to_float(raw.get(cols.get("conversions", "")), field="conversions", row_number=row_number, optional=True),
+                })
+            except ValueError as exc:
+                sys.exit(str(exc))
+        for metric in ("spend", "impressions", "clicks"):
+            values = [row[metric] for row in rows]
+            if any(value is None for value in values) and any(value is not None for value in values):
+                sys.exit(f"{metric} is present for only part of the selected export; do not treat missing rows as zero")
+            for row in rows:
+                row[metric] = row[metric] or 0.0
         return rows
 
 
@@ -103,8 +147,9 @@ def fmt_metric(mode, value):
 
 def main():
     parser = argparse.ArgumentParser(description="Quantify off-ICP delivery from a LinkedIn Demographics export.")
-    parser.add_argument("csv", help="Path to demographics CSV (segment, spend, impressions, clicks, conversions).")
+    parser.add_argument("csv", help="Path to one-dimension demographics CSV (dimension, segment, spend, impressions, clicks, conversions).")
     parser.add_argument("--icp", required=True, help="Comma-separated ON-ICP terms, substring match (e.g. 'director,vp,cxo').")
+    parser.add_argument("--dimension", help="Required when the CSV contains multiple demographic dimensions; exact case-insensitive dimension name.")
     parser.add_argument("--top", type=int, default=10, help="How many off-ICP leaks to list (default 10).")
     args = parser.parse_args()
 
@@ -115,6 +160,15 @@ def main():
     rows = load_rows(args.csv)
     if not rows:
         sys.exit("No data rows found.")
+
+    dimensions = {row["dimension"].casefold(): row["dimension"] for row in rows}
+    if args.dimension:
+        selected = args.dimension.casefold()
+        if selected not in dimensions:
+            sys.exit("--dimension did not match an exported dimension. Available: " + ", ".join(sorted(dimensions.values())))
+        rows = [row for row in rows if row["dimension"].casefold() == selected]
+    elif len(dimensions) > 1:
+        sys.exit("CSV contains multiple demographic dimensions. Choose one with --dimension; cross-dimension rows cannot be summed.")
 
     mode, unit = pick_mode(rows)
     if mode is None:
@@ -136,6 +190,7 @@ def main():
         print(f"MODE: {unit} proxy (spend column empty; off-ICP shown as {unit}-share, NOT dollars)")
     else:
         print("MODE: spend (per-slice cost present)")
+    print(f"Dimension: {rows[0]['dimension']}")
     print(f"ICP terms (on-target):   {', '.join(icp_terms)}")
     if is_proxy:
         print(f"Total {unit} analyzed:  {fmt_metric(mode, total)}")
@@ -144,7 +199,7 @@ def main():
     else:
         print(f"Total spend analyzed:    {money(total)}")
         print(f"On-ICP spend:            {money(on_total)}  ({share(on_total):.1f}%)")
-        print(f"Off-ICP spend:           {money(off_total)}  ({share(off_total):.1f}%)  <- reallocation pool")
+        print(f"Off-ICP spend:           {money(off_total)}  ({share(off_total):.1f}%)  <- review pool, not automatic reallocation")
     print()
 
     off_rows.sort(key=lambda r: r[mode], reverse=True)
@@ -153,12 +208,13 @@ def main():
     print("-" * 60)
     print(f"{'segment':<28}{metric_header:>12}{'conv':>7}{'CPA':>10}")
     for r in off_rows[:args.top]:
-        if mode == "spend":
-            cpa = (r["spend"] / r["conversions"]) if r["conversions"] else 0.0
-            cpa_str = money(cpa) if r["conversions"] else "no conv"
+        if mode == "spend" and r["conversions"] is not None:
+            cpa = r["spend"] / r["conversions"] if r["conversions"] else None
+            cpa_str = money(cpa) if cpa is not None else "no conv"
         else:
             cpa_str = "n/a"
-        print(f"{r['segment'][:27]:<28}{fmt_metric(mode, r[mode]):>12}{int(r['conversions']):>7}{cpa_str:>10}")
+        conversions = f"{r['conversions']:.0f}" if r["conversions"] is not None else "n/a"
+        print(f"{r['segment'][:27]:<28}{fmt_metric(mode, r[mode]):>12}{conversions:>7}{cpa_str:>10}")
     print()
     if is_proxy:
         print(f"Note: this is a delivery-share proxy (by {unit}), not a spend number.")

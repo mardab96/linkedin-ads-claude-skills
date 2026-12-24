@@ -69,7 +69,11 @@ Duplication and coverage: a conversion firing twice halves the apparent cost per
 
 Server-side dedup and match rate: if the Insight Tag and CAPI both send the same conversion without a shared event ID or order or lead ID, treat the reported count as inflated until dedup is proven. A low match rate on CAPI or offline import is the opposite failure, real conversions silently dropped, so a server feed that reports far fewer matches than the CRM created is undercounting, not clean. Neither is healthy; name which direction the error runs.
 
-Server-side coverage: browser-only tracking cannot feed backend or offline events (a lead sales later qualifies, a deal that closes weeks later), so an account that optimizes on pixel form fills alone is bidding blind to pipeline. When the goal is pipeline rather than form volume, a missing CAPI or offline import feed is a priority gap, not a nice-to-have, because bidding can only optimize toward signals it actually receives.
+Server-side coverage: browser-only tracking cannot send backend or offline
+events that no browser fired. When the goal is pipeline rather than form volume,
+a missing CAPI or offline-import feed is a priority gap. Correct configuration,
+matching, campaign-goal selection and processing can make qualified events
+available to an ad set; do not promise a bidding outcome from CAPI alone.
 
 LinkedIn versus CRM: LinkedIn uses last-touch and will over-credit itself relative to a multi-touch CRM. A persistent gap in the same direction is expected; a gap that swings wildly period to period points to a firing, dedup, or windowing defect.
 
@@ -96,6 +100,8 @@ LinkedIn versus GA4 versus CRM for the same window, with each gap labeled by cau
 Ordered remediation steps, the attribution and view-through reporting decisions to lock in, and a recurring reconciliation cadence (for example, a monthly LinkedIn-to-CRM match) with the metrics to watch.
 
 ## Practical example
+
+Illustrative made-up case, not a real account.
 
 A B2B SaaS account reports 74 conversions at a $41 cost per conversion across three campaigns over 30 days, which looks excellent. The audit finds three problems. First, the demo-request event fires on both the form page and the thank-you page, double-counting roughly 18 conversions. Second, 26 of the remaining conversions are view-through on a video-views campaign set to a 7-day view-through window, so they are exposure, not clicks. Third, GA4 shows 21 LinkedIn conversions and the CRM shows 17 created records for the same window.
 

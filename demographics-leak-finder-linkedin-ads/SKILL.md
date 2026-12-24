@@ -1,6 +1,6 @@
 ---
 name: demographics-leak-finder-linkedin-ads
-description: Uses the LinkedIn Demographics report to find where budget is delivered to the wrong members relative to the stated ICP (junior seniorities, off-ICP industries, wrong company sizes) and quantifies how much spend is reallocatable. Use when the user asks who actually received the budget, why the ICP does not match delivery, or where LinkedIn spend leaks to off-target job titles, functions, seniorities, industries, or company sizes.
+description: Reads one LinkedIn Demographics dimension at a time against a stated ICP and quantifies reported spend or clearly labelled delivery-share proxy. Use when the user asks who received delivery, whether the ICP matches it, or which slices need review; it does not prove waste or authorize a budget change.
 ---
 
 # Demographics Leak Finder for LinkedIn Ads
@@ -33,9 +33,9 @@ Ask for what exists. If a required figure is missing, ask for it or mark a label
 Minimum useful data:
 
 - The stated ICP, made explicit: which seniorities qualify (for example director and above), which functions, which industries, and which company-size bands.
-- The Campaign Manager Demographics report for the chosen date range, broken down by as many of these dimensions as available: job title, job function, seniority, company industry, company size, company name.
-- Cost, impressions, clicks, and conversions or leads per demographic slice where the export includes them. If the report shows only impressions and clicks (LinkedIn does not always attach cost to every demographic row), say so and reason on impression and click share as a spend proxy, clearly labelled.
-- Total campaign spend for the same window, so shares can be converted to currency.
+- A Campaign Manager Demographics export for one chosen dimension and date range: job title, job function, seniority, company industry, company size, or company name. Do not sum rows from different dimensions; their totals overlap.
+- Cost, impressions, clicks, and conversions or leads per slice where the export includes them. If cost is absent, report only impression or click delivery share, clearly labelled; do not convert that proxy into dollars.
+- Total campaign spend for the same window only when per-slice reported spend is available.
 
 Recommended exports: the Demographics report per campaign (or account-wide), plus the campaign performance report for totals.
 
@@ -43,11 +43,11 @@ Recommended exports: the Demographics report per campaign (or account-wide), plu
 
 1. **Turn the ICP into an inclusion set.** For each dimension, list the values that qualify as on-ICP and the values that do not. Example: on-ICP seniority = {Director, VP, CXO, Owner}; off-ICP = {Entry, Senior, Manager, Training, Unpaid}. Do this before reading the report so the classification is not reverse-engineered from the data.
 
-2. **Attribute spend to each slice.** Where the export gives cost per demographic row, use it. Where it gives only impressions or clicks, estimate spend share from impression share (for CPM-priced delivery) or click share (for CPC-priced delivery), and label every such figure an estimate, not a reported number.
+2. **Attribute reported delivery to each slice.** Where the export gives cost per demographic row, use it. Where it gives only impressions or clicks, report impression or click delivery share as a proxy—not estimated spend—and name the missing cost.
 
-3. **Compute on-ICP versus off-ICP share per dimension.** For seniority, function, industry, company size, and company name, calculate the percentage of spend (or proxy) reaching on-ICP values versus off-ICP values.
+3. **Compute on-ICP versus off-ICP share per dimension.** For the one selected dimension, calculate the percentage of reported spend or proxy delivery reaching on-ICP versus off-ICP values.
 
-4. **Rank the leaks.** Identify the dimensions and specific values taking the most off-ICP spend. A common pattern is heavy delivery to Manager and Entry seniorities, or to industries adjacent to but outside the target, or to companies below the minimum employee count.
+4. **Rank review candidates.** Identify dimensions and specific values taking the most off-ICP reported spend or delivery. A common pattern is heavy delivery to Manager and Entry seniorities, or to industries adjacent to but outside the target, or to companies below the minimum employee count.
 
 5. **Cross-check conversions where available.** If leads or conversions are broken out by demographic, compare where spend goes against where qualified leads come from. Off-ICP slices that also convert may signal the ICP is too narrow rather than the delivery being wrong; name that possibility instead of assuming a leak.
 
@@ -84,9 +84,9 @@ Total spend analysed, estimated on-ICP versus off-ICP spend split, estimated rea
 
 One compact table per dimension (seniority, function, industry, company size, top company names). Each row: value, on-ICP or off-ICP, spend or spend proxy, share, conversions if available, classification, recommended lever. Mark proxy figures clearly.
 
-### Reallocation plan
+### Review plan
 
-The exclusions and settings changes that recover the leaked spend, in order of impact and least disruption, plus where the freed budget should go.
+The suspected off-ICP delivery, evidence, and least-disruptive settings candidates. Any exclusion, expansion change, or budget move remains `approval_needed`; do not call a pool recovered spend before an approved change and a later read.
 
 ### Data caveats
 
@@ -94,11 +94,13 @@ State whether cost was reported per slice or estimated from impressions/clicks, 
 
 ## Practical example
 
+Illustrative made-up case, not a real account.
+
 A B2B SaaS account spends roughly $16K/month on LinkedIn, target CPL $190, stated ICP of director-and-above buyers in Software and Financial Services at companies of 500-plus employees. Blended CPL reads $175, so the account looks healthy on the surface.
 
-The Demographics report tells a different story. By seniority, 31% of spend reaches Manager and Entry members, outside the director-plus ICP, and those slices produce almost no leads. By company size, 22% of spend goes to companies under 200 employees. By industry, an "IT Services" slice (adjacent to but outside the target) takes 14% of spend at a CPL near $460. Cost was reported per slice for seniority and size, but the industry breakdown carried only impressions, so its spend figure is labelled an estimate from impression share.
+The Demographics report tells a different story. By seniority, 31% of reported spend reaches Manager and Entry members, outside the director-plus ICP, and those slices produce almost no leads. By company size, 22% of reported spend goes to companies under 200 employees. By industry, an adjacent "IT Services" slice has a 14% impression-share proxy because the export omitted per-slice cost; it is not assigned a spend or CPL.
 
-Estimated reallocatable spend: about $4,000/month, roughly a quarter of the budget, currently hidden behind a healthy-looking blended CPL. Reallocation plan, least disruptive first: add a seniority exclusion for Entry and Manager, add a company-size exclusion below 200 employees, turn off Audience Expansion (the likely source of the adjacent-industry spill), and shift the freed budget to the director-plus Software and Financial Services audience. One caveat flagged for review: a small "Financial Services, VP" slice converts above average and should be widened, not cut.
+Possible review pool: about $4,000/month, roughly a quarter of the budget, is reported in off-ICP slices behind a healthy-looking blended CPL. Before any approved change, verify the seniority and company-size classifications, inspect whether Audience Expansion explains adjacent-industry delivery, and compare qualified outcomes. One caveat remains: a small Financial Services slice converts well, so it may be an ICP-definition question rather than a leak.
 
 ## Guardrails
 
